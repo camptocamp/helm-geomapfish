@@ -1,5 +1,5 @@
 {
-  extends: ['config:base'],
+  extends: ['config:recommended'],
   timezone: 'Europe/Zurich',
   schedule: 'after 5pm on the first day of the month',
   labels: ['dependencies'],
@@ -13,23 +13,26 @@
     schedule: 'after 5pm on the first day of the month',
   },
   kubernetes: {
-    fileMatch: ['templates/.+\\.yaml$', 'tests/.*expected\\.yaml$'],
+    managerFilePatterns: ['/templates/.+\\.yaml$/', '/tests/.*expected\\.yaml$/'],
   },
   'pre-commit': { enabled: true },
-  regexManagers: [
+  customManagers: [
     /** Do updates on pre-commit additional dependencies */
     {
-      fileMatch: ['^\\.pre\\-commit\\-config\\.yaml$'],
+      customType: 'regex',
+      managerFilePatterns: ['/^\\.pre\\-commit\\-config\\.yaml$/'],
       matchStrings: [" +- '?(?<depName>[^' @=]+)(@|==)(?<currentValue>[^' @=]+)'? # (?<datasource>.+)"],
     },
     {
-      fileMatch: ['^versions.yaml$'],
+      customType: 'regex',
+      managerFilePatterns: ['/^versions.yaml$/'],
       matchStrings: ['(?<registryUrl>.*): (?<currentValue>.*) # (?<depName>.*)'],
       datasourceTemplate: 'helm',
     },
     /** Do update on the schema present in the ci/config.yaml */
     {
-      fileMatch: ['^ci/config\\.yaml$'],
+      customType: 'regex',
+      managerFilePatterns: ['/^ci/config\\.yaml$/'],
       matchStrings: [
         '.*https://raw\\.githubusercontent\\.com/(?<depName>[^\\s]+)/(?<currentValue>[0-9\\.]+)/.*',
       ],
